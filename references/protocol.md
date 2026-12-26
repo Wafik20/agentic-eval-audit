@@ -14,6 +14,12 @@ Write a compact contract:
 - Budgets (tokens, calls, wall time, retries), sampling parameters, seeds where supported, reproducibility manifest, logging and privacy.
 - Acceptance criteria for fixture tests, smoke test, pilot, release and any invalid-run handling. Predefine thresholds appropriate to the intended claim, not after seeing final model rankings.
 
+## Choose the grader and task suite
+
+Use deterministic checks for objective outcomes, including generated artifacts and external state; judge assertions about task completion against the actual outcome, not the agent's claim. Where correctness depends on judgment, use an explicit rubric with separately assessed dimensions, human-labeled calibration examples, an insufficient-evidence outcome, and periodic spot checks. Measure judge disagreement and false-positive/negative rates before relying on it. For coding tasks, test both the fix and preserved behavior; for research outputs, verify factual support, required coverage and source quality; for interactive tasks, verify underlying state and relevant interaction quality. Record efficiency metrics separately from success unless cost or latency is part of the task.
+
+Begin with roughly 20–50 realistic development tasks if appropriate, not a universal sample-size target. Convert manual checks and reproducible failures into cases; cover positive and negative conditions. Ensure two qualified reviewers can agree on the success criteria and that a valid reference output passes the grader. Maintain a stable regression set plus a harder capability set with adequate headroom. Promote mature development tasks to regression coverage; never recycle held-out research cases into tuning while still claiming independent evaluation.
+
 ## Experiments and evidence
 
 | Probe | Expected result / question |
@@ -38,6 +44,21 @@ Use real task distributions, stratify by relevant class and difficulty, and repo
 - Use paired comparisons on the same tasks and estimate confidence intervals for score differences; bootstrap the independent sampling unit (e.g., home, not 12 correlated tasks within the home). Separate uncertainty from agent stochasticity by repeating representative runs; do not label a single-run point estimate statistically significant.
 - Use distinct development and held-out splits; avoid test-driven prompt/tool tuning. If tests must be repaired after seeing outputs, version the benchmark and disclose changes.
 - Measure factual effects of fixes by replay on identical frozen outputs if possible (grader-only change); environment/interface changes usually require new trajectories on the same instances. Separate and report both.
+
+## Repeated trials and reliability
+
+Distinguish task (test instance), trial (attempt), and grader (scoring logic). Grade the realized output/state; save per-assertion results and raw evidence. When repeated trials are affordable, specify the count and success predicate in advance.
+
+- Average first-attempt success across tasks when a single attempt is the intended deployment setting.
+- Use pass@k (at least one correct attempt) for best-of-k feasibility, and pass^k (all k attempts correct) for consistency. Never present oracle selection among k attempts as deployed performance unless a real selector is evaluated.
+- Assuming independently identically distributed trials for a fixed task with success probability p, the corresponding probabilities are 1-(1-p)^k and p^k. Do not plug aggregate task accuracy into these nonlinear expressions: task difficulty varies.
+- With n exchangeable trials on one task and c successes, for k <= n estimate any-success as 1 - C(n-c,k)/C(n,k), and all-success as C(c,k)/C(n,k); C(a,k)=0 for a<k. Average task estimates over the intended distribution. Alternatively use directly observed independent groups of k attempts. Report n, k, intervals, and any shared-environment dependence. Separate infrastructure retries from scored agent attempts.
+
+## Maintain the evaluation
+
+On each substantive agent, prompt, tool or harness change, run a small stable regression suite; reserve more expensive capability tests for milestones. Sample successful, unsuccessful and ambiguous traces, compare against the actual artifact and grade, classify failure causes, and turn confirmed defects into regression cases. Check ceiling/floor effects and score separation by task slice: a saturated suite can still catch regressions, but cannot distinguish further capability improvements. Add harder versioned tasks rather than quietly redefining success. Assign clear suite ownership, keep task contribution easy for domain experts, and supplement automatic results with targeted human review or monitored real-world outcomes where available.
+
+These engineering recommendations draw on Mikaela Grace, Jeremy Hadfield, Rodrigo Olivares, and Jiri De Jonghe, [Demystifying evals for AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) (Anthropic, 2026-01-09). The statistical estimators, separation of development/held-out data, and release controls are additional operational guidance.
 
 ## Audit report format
 

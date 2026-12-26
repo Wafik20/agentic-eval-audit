@@ -1,11 +1,11 @@
 ---
 name: agentic-eval-audit
-description: Design, audit, debug, and stress-test agentic evaluations and benchmarks, including tool-using LLMs, multimodal agents, coding agents, environment interaction, and outcome graders. Use for benchmark protocols, harness or scorer reviews, ground-truth leakage, suspicious scores, model comparison, evaluation regressions, pilot planning, and paper methodology checks.
+description: Design, validate, audit, debug, publish, and maintain agentic AI evaluations and benchmarks. Use for task and grader design, benchmark reuse, tool-using and multimodal agents, harness reviews, leakage, model comparison, regression suites, pilot planning, scientific claims, reproducibility, and benchmark releases or corrections.
 ---
 
-# Agentic Eval Audit
+# Agentic Evals
 
-Treat an evaluation as a measurement instrument, not merely a dataset and a score. Based on Zhu et al., *Establishing Best Practices for Building Rigorous Agentic Benchmarks*, arXiv:2507.02825v5, §§3–5. For the complete operationalized checklist, read [references/abc-checks.md](references/abc-checks.md). For practical experiments and deliverables, read [references/protocol.md](references/protocol.md), which also integrates engineering guidance from Anthropic, *Demystifying evals for AI agents* (2026).
+Treat an evaluation as a measurement instrument, not merely a dataset and a score. Based on Zhu et al., *Establishing Best Practices for Building Rigorous Agentic Benchmarks*, arXiv:2507.02825v5, §§3–5. For the complete operationalized checklist, read [references/abc-checks.md](references/abc-checks.md). For practical experiments and deliverables, read [references/protocol.md](references/protocol.md), which integrates practical guidance from Anthropic and Hugging Face. For adapting existing benchmarks, releasing artifacts and managing corrections, read [references/reuse-and-release.md](references/reuse-and-release.md).
 
 ## Core model
 
@@ -22,10 +22,12 @@ Identify whether the user wants a design, an audit, a debugging investigation, o
 1. State the capability and unit of evaluation, task distribution, target population, environment, visible inputs and tools, permitted actions, success predicate, acceptable alternative solutions, exclusions, and claim scope. Distinguish capability from interface-following and operational reliability.
 2. Inspect concrete artifacts: dataset/splits and labels, task prompt, tool schemas and actual responses, state/reset logic, harness, termination/retries, grader/parser, configs, raw outputs and execution traces, aggregation and reporting. Locate the actual code path, not only docs. Ask for missing artifacts only when they cannot be obtained from the workspace.
 3. Map agent-visible vs evaluator-private information and write permissions. Trace data from source through transformations, tools, output submission and final score.
-4. Select all applicable ABC checks by outcome type; do not assume every check applies. Keep an explicit distinction between reported evidence, observed behavior, hypothesis, and untested claim.
+4. Decompose the intended claim into testable subskills; map each to task evidence and grader assertions, and list what remains outside scope.
+5. Select all applicable ABC checks by outcome type; do not assume every check applies. Keep an explicit distinction between reported evidence, observed behavior, hypothesis, and untested claim.
 
 ## 2. Build and maintain meaningful evals
 
+- Where a suitable benchmark exists, reuse its task format, runner and tools before writing new infrastructure. Run its oracle and a recorded baseline unchanged, then adapt data, instructions and verifier together. Revalidate the adapted task.
 - Start with a small development suite drawn from real failures and manual checks; define required behaviors before implementation. Keep a separate held-out research set.
 - Separate capability-discovery tasks (room for improvement) from regression tasks (established performance to protect). Cover both when to act and when not to act; match the target distribution or report per-slice results.
 - Prefer deterministic checks of deliverables or final state; use calibrated model judges for genuinely subjective dimensions and targeted human adjudication. Check that each grading assertion is implied by the task instructions. Use declared partial credit only when meaningful, and retain strict success as a separate metric.
@@ -42,7 +44,7 @@ Use the linked checklist for coverage. Prioritize high-impact checks and generat
 - Look for ground-truth leakage (identifiers, filenames, metadata, tool error text, example prompts, rendered labels, raw files, caches, cross-run state). Verify actual read/write boundaries and inspect actual agent-visible payloads. Use only authorized local test environments.
 - Check that correct alternatives, units, formatting, null/unknown, and partial completion are handled as intended. Try malformed, adversarial, or incomplete outputs. For tool or state tasks, verify side effects and unintended mutations.
 - Distinguish model-caused failures (invalid calls, reasoning, refusal, budget exhaustion) from infrastructure failures (outage, broken fixture, missing image, incorrect tool transport) using controlled replays. Predefine how each contributes to scores, coverage, and retries. Do not silently drop failed tasks or treat all errors as model failures.
-- Validate comparability: matched task IDs/splits, frozen scoring, environment, interface, token/time/tool budgets, retry policy, model version, sampling settings. Document any differences and avoid attributing system differences to the model alone.
+- Validate comparability: matched task IDs/splits, frozen scoring, environment, interface, token/time/tool budgets, retry policy, model version, inference provider, precision/quantization, context limit and sampling settings. Document any differences and avoid attributing system differences to the model alone.
 
 ## 4. Gate expensive evaluation
 
@@ -63,6 +65,10 @@ Deliver an evidence-led audit (or design spec plus test plan) using [references/
 
 State whether the evaluation is ready for a pilot, ready for a full run, or blocked; explain the decision and remaining evidence. Report uncertainty, sample counts and denominators, failure/coverage rates, task-level results, and suitable baselines. Do not fabricate test outcomes or claim an audit of data/code not inspected.
 
+## 6. Release and maintain evidence
+
+Expose runnable infrastructure, representative development tasks, grading rules and reviewed traces wherever authorized. Protect live held-out items and answers, secrets and restricted content; arrange a controlled review path for protected evidence. Track provenance, licenses, versions, known defects and correction history. Specify when corrections invalidate prior scores, and publish paired re-evaluation where feasible. Treat contamination and saturation as separate problems; refresh tasks based on evidence, not secrecy alone. See [references/reuse-and-release.md](references/reuse-and-release.md).
+
 ## Source boundary
 
-The ABC checklist and three-part validity structure come from the cited paper and its official checklist PDF. The lifecycle and grader-selection guidance also draws on [Anthropic’s engineering article](https://www.anthropic.com/research/demystifying-evals-for-ai-agents). The concrete probes, staged gates, reporting templates and statistical procedures are our operational extensions, not prescribed requirements of either source. The paper's benchmark sample and historical findings are not exhaustive or evidence about a current implementation.
+The ABC checklist and three-part validity structure come from the cited paper and its official checklist PDF. The lifecycle and grader-selection guidance also draws on [Anthropic’s engineering article](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) and [Hugging Face’s evaluation-building guide](https://huggingface.co/blog/agentic-evals). The concrete probes, staged gates, reporting templates and statistical procedures are our operational extensions, not prescribed requirements of the sources. The paper's benchmark sample and historical findings are not exhaustive or evidence about a current implementation.

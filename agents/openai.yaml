@@ -1,8 +1,7 @@
 interface:
-  display_name: Agentic Eval Audit
-  short_description: Design and stress-test rigorous agentic benchmarks
-  default_prompt: Use $agentic-eval-audit to audit my evaluation and propose evidence-backed
-    validation tests.
+  display_name: "Agentic Evals"
+  short_description: "Design, audit, and maintain rigorous agentic evals"
+  default_prompt: "Use $agentic-eval-audit to design or audit my agentic evaluation."
   icon_small: assets/icon.svg
   icon_large: assets/icon.svg
 policy:

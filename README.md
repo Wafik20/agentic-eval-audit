@@ -1,66 +1,67 @@
-# Agentic Eval Audit
+# Agentic Evals
 
-An installable agent skill for designing, auditing, and stress-testing agentic AI benchmarks. Turn evaluation methodology into concrete checks, controlled experiments, and evidence-backed findings.
+A practical, installable skill for designing, validating, auditing, publishing, and maintaining agentic AI evaluations.
 
-## Why?
+Build a benchmark that measures what you intend—not simply one that produces a score.
 
-A high benchmark score is meaningful only if the task measures the intended capability, the grader recognizes genuine success, and the reported result supports the scientific claim.
+## What it helps you do
 
-This skill operationalizes the **Agentic Benchmark Checklist (ABC)** and incorporates Anthropic's practical agent evaluation guidance, organized around three review dimensions:
+| Stage | Workflow |
+| --- | --- |
+| **Design** | Specify the capability, task distribution, environment, tools, success criteria and scope of the claim. |
+| **Build** | Reuse existing infrastructure, validate reference solutions, and define a small development suite. |
+| **Audit** | Apply the 43-point Agentic Benchmark Checklist (ABC); find shortcuts, leakage, broken tasks, weak graders and confounds. |
+| **Evaluate** | Run controlled pilots, inspect traces, compare models fairly, and quantify first-attempt performance and reliability. |
+| **Maintain** | Separate regression and capability tests, investigate failures, and detect saturation. |
+| **Publish** | Share reproducible evidence, protect active test items, and document corrections and limitations. |
 
-- **Task validity** — check solvability, shortcuts, tool reliability, isolation, and ground truth.
-- **Outcome validity** — challenge graders with valid alternatives, wrong answers, trivial baselines, and adversarial fixtures.
-- **Benchmark reporting** — check reproducibility, controlled comparisons, uncertainty, and the scope of claims.
+The skill separates task validity, outcome validity, and reporting. It prioritizes evidence and minimal decisive experiments over large, costly runs.
 
 ## Install
 
-Clone the repository into your agent's configured skills directory (replace the path with the correct location for your agent):
+Clone the repository into your agent's configured skills directory. Keep the local folder named `agentic-eval-audit` to match the skill identifier:
 
 ```bash
-git clone https://github.com/Wafik20/agentic-eval-audit.git \
+git clone https://github.com/Wafik20/agentic-evals.git \
   /path/to/skills/agentic-eval-audit
 ```
 
-Alternatively, download the repository as a ZIP, extract it and move the resulting directory containing `SKILL.md` into your agent's skill directory. No runtime dependencies are required.
+Alternatively, download the repository as a ZIP, extract it, and move the folder containing `SKILL.md` into your agent's skills directory. There are no runtime dependencies. If your agent does not support skills, give it `SKILL.md` and the relevant references as context.
 
-For an agent without skill support, provide `SKILL.md` together with the two Markdown references as task context.
+## Example prompts
 
-## Usage
+**Design an evaluation**
 
-Invoke `agentic-eval-audit` with a concrete task, for example:
+> Use the agentic-eval-audit skill to design a benchmark for my tool-using agent. Define the claims, tasks, reference solutions, graders, controls, and pilot plan.
 
-> Use the agentic-eval-audit skill to audit our evaluation harness. Inspect the actual code, tools, grader, annotations, and traces. Identify threats to validity and propose the smallest experiments that can confirm or refute them. Don't run the full benchmark yet.
+**Audit an existing evaluation**
 
-Other uses:
+> Use the agentic-eval-audit skill to inspect my evaluation implementation. Identify evidence-backed validity issues and propose the smallest tests needed to confirm them. Do not launch a full evaluation yet.
 
-- Design a new benchmark and define pre-run acceptance criteria.
-- Investigate suspiciously high or low scores.
-- Compare models on matched tasks while controlling for agent scaffolds and tools.
-- Review a paper's claims against its experimental evidence.
+**Review a benchmark for publication**
 
-The skill distinguishes confirmed problems from hypotheses and unverified checks. It encourages regression tests and minimal experiments before expensive evaluation runs. It also covers capability versus regression suites, end-state grading, trace review, repeated trials (pass@k and pass^k), and saturation.
+> Use the agentic-eval-audit skill to check reproducibility, compare models fairly, and propose a release and maintenance plan.
 
 ## Structure
 
 | File | Purpose |
 | --- | --- |
-| [SKILL.md](SKILL.md) | Primary workflow and evaluation principles |
+| [SKILL.md](SKILL.md) | Primary workflow and principles |
 | [references/abc-checks.md](references/abc-checks.md) | Operationalized 43-item ABC checklist |
-| [references/protocol.md](references/protocol.md) | Test plan, audit report template, and worked domain example |
+| [references/protocol.md](references/protocol.md) | Grader design, trial metrics, regression tests, audit templates |
+| [references/reuse-and-release.md](references/reuse-and-release.md) | Benchmark adaptation, claim-to-evidence mapping, selective disclosure and correction records |
 | [agents/openai.yaml](agents/openai.yaml) | Optional agent interface metadata |
 
-## Source and attribution
+## Foundations
 
-Based on Zhu et al., *Establishing Best Practices for Building Rigorous Agentic Benchmarks* (2025), [arXiv:2507.02825](https://arxiv.org/abs/2507.02825).
+The skill synthesizes three complementary sources:
 
-- [Original paper](https://arxiv.org/abs/2507.02825)
-- [Official ABC project](https://uiuc-kang-lab.github.io/agentic-benchmarks/)
-- [Official checklist](https://uiuc-kang-lab.github.io/agentic-benchmarks/assets/checklist.pdf)
+1. **Zhu et al. (2025),** [Establishing Best Practices for Building Rigorous Agentic Benchmarks](https://arxiv.org/abs/2507.02825). Academic foundations: task validity, outcome validity, benchmark reporting and the [official ABC checklist](https://uiuc-kang-lab.github.io/agentic-benchmarks/assets/checklist.pdf).
+2. **Grace, Hadfield, Olivares and De Jonghe (Anthropic, 2026),** [Demystifying evals for AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents). Practical grader design, capability/regression suites, trace review and repeated-trial reliability.
+3. **Ghosh, Burtenshaw and Solaiman (Hugging Face, 2026),** [How to build and maintain an agentic evaluation](https://huggingface.co/blog/agentic-evals). Benchmark reuse, controlled adaptation, reproducible comparison, independent review, strategic openness and correction history.
 
-The eval lifecycle guidance also draws on Mikaela Grace, Jeremy Hadfield, Rodrigo Olivares, and Jiri De Jonghe, [*Demystifying evals for AI agents*](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) (Anthropic, January 2026).
-
-This is an independent adaptation, not an official implementation or endorsement by either source's authors. The validation protocols, negative controls, audit templates, statistical estimators, and examples are practical extensions. The skill is a guide, not a certification of benchmark validity.
+This is an independent operational synthesis, not an official implementation or endorsement by the source authors. Its templates, statistical procedures, and test recommendations extend the source guidance. Using the skill is not a certification of scientific validity.
 
 ## License
 
-The original skill material in this repository is provided under the [MIT License](LICENSE). The cited paper, official checklist, and article remain subject to their own licenses.
+The original skill material is distributed under the [MIT License](LICENSE). The referenced publications remain subject to their respective licenses.

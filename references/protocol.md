@@ -38,11 +38,12 @@ Use real task distributions, stratify by relevant class and difficulty, and repo
 
 ## Comparison and aggregation
 
-- Preserve one record per task/attempt with task ID, split, model ID/version, prompt/harness/scorer versions, seed if used, budgets, final raw and parsed output, score, observed tool calls/results in chronological order, error type, timestamps, cost and relevant references. Avoid logging private reasoning; record observable actions and outputs.
+- Preserve one record per task/attempt with task ID, split, model ID/version, provider and deployment configuration (quantization, context limit), prompt/harness/scorer versions, seed if used, budgets, final raw and parsed output, score, observed tool calls/results in chronological order, error type, timestamps, cost and relevant references. Avoid logging private reasoning; record observable actions and outputs.
 - State the denominator for each result, coverage, unknown/abstention and invalid infrastructure counts, attempted and completed counts. Show end-to-end success and conditional valid-run scores separately when useful; never silently select successful completions.
 - For categorical outcomes report confusion counts, precision/recall/F1 by class where relevant, and specify micro/macro aggregation and zero-denominator behavior. Use an empirical baseline rather than treating class-balanced random chance as the only baseline.
 - Use paired comparisons on the same tasks and estimate confidence intervals for score differences; bootstrap the independent sampling unit (e.g., home, not 12 correlated tasks within the home). Separate uncertainty from agent stochasticity by repeating representative runs; do not label a single-run point estimate statistically significant.
 - Use distinct development and held-out splits; avoid test-driven prompt/tool tuning. If tests must be repaired after seeing outputs, version the benchmark and disclose changes.
+- When several models fail the same item, inspect for shared task/environment/verifier defects; when one repeatedly fails differently, compare matched traces with successful models. Treat provider, packaging and harness changes as experimental interventions.
 - Measure factual effects of fixes by replay on identical frozen outputs if possible (grader-only change); environment/interface changes usually require new trajectories on the same instances. Separate and report both.
 
 ## Repeated trials and reliability
@@ -53,6 +54,8 @@ Distinguish task (test instance), trial (attempt), and grader (scoring logic). G
 - Use pass@k (at least one correct attempt) for best-of-k feasibility, and pass^k (all k attempts correct) for consistency. Never present oracle selection among k attempts as deployed performance unless a real selector is evaluated.
 - Assuming independently identically distributed trials for a fixed task with success probability p, the corresponding probabilities are 1-(1-p)^k and p^k. Do not plug aggregate task accuracy into these nonlinear expressions: task difficulty varies.
 - With n exchangeable trials on one task and c successes, for k <= n estimate any-success as 1 - C(n-c,k)/C(n,k), and all-success as C(c,k)/C(n,k); C(a,k)=0 for a<k. Average task estimates over the intended distribution. Alternatively use directly observed independent groups of k attempts. Report n, k, intervals, and any shared-environment dependence. Separate infrastructure retries from scored agent attempts.
+
+For public release, benchmark reuse and correction records, also read [reuse-and-release.md](reuse-and-release.md).
 
 ## Maintain the evaluation
 

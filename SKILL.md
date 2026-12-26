@@ -1,0 +1,58 @@
+---
+name: agentic-eval-audit
+description: Design, audit, debug, and stress-test agentic evaluations and benchmarks, including tool-using LLMs, multimodal agents, coding agents, environment interaction, and outcome graders. Use for benchmark protocols, harness or scorer reviews, ground-truth leakage, suspicious scores, model comparison, evaluation regressions, pilot planning, and paper methodology checks.
+---
+
+# Agentic Eval Audit
+
+Treat an evaluation as a measurement instrument, not merely a dataset and a score. Based on Zhu et al., *Establishing Best Practices for Building Rigorous Agentic Benchmarks*, arXiv:2507.02825v5, §§3–5. For the complete operationalized checklist, read [references/abc-checks.md](references/abc-checks.md). For practical experiments and deliverables, read [references/protocol.md](references/protocol.md).
+
+## Core model
+
+Distinguish three links:
+- **Target capability → genuine task success (task validity):** Can a capable agent solve the task using only its permitted observations and actions? Can an agent lacking the capability succeed through a shortcut?
+- **Genuine task success → measured success (outcome validity):** Does the evaluator accept valid outcomes and reject wrong, partial, or deceptive ones?
+- **Measured success → research claim (reporting):** Does the score justify the specific inference about model, scaffold, tools, or whole system?
+
+Investigate each link in both directions. A high score is not proof of the capability; a low score is not proof of its absence. Task and grader flaws can coexist or cancel.
+
+## 1. Establish the measurement contract
+
+Identify whether the user wants a design, an audit, a debugging investigation, or a publication/release review. In all cases:
+1. State the capability and unit of evaluation, task distribution, target population, environment, visible inputs and tools, permitted actions, success predicate, acceptable alternative solutions, exclusions, and claim scope. Distinguish capability from interface-following and operational reliability.
+2. Inspect concrete artifacts: dataset/splits and labels, task prompt, tool schemas and actual responses, state/reset logic, harness, termination/retries, grader/parser, configs, raw outputs and execution traces, aggregation and reporting. Locate the actual code path, not only docs. Ask for missing artifacts only when they cannot be obtained from the workspace.
+3. Map agent-visible vs evaluator-private information and write permissions. Trace data from source through transformations, tools, output submission and final score.
+4. Select all applicable ABC checks by outcome type; do not assume every check applies. Keep an explicit distinction between reported evidence, observed behavior, hypothesis, and untested claim.
+
+## 2. Audit or design for falsifiability
+
+Use the linked checklist for coverage. Prioritize high-impact checks and generate concrete probes tied to failure mechanisms:
+- Demonstrate solvability with a trusted reference trajectory, executable oracle, or qualified human under the same observation and action constraints. Do not let the oracle use private labels to establish observability. Separately test the scorer with known correct and incorrect submissions.
+- Run negative controls: no-op/empty response, random, majority or constant answer, all options, contradictory answer, prompt-only/no-tool baseline, and permitted metadata-only baseline as appropriate. Compare each on identical tasks. Check if high performance needs the intended capability.
+- Look for ground-truth leakage (identifiers, filenames, metadata, tool error text, example prompts, rendered labels, raw files, caches, cross-run state). Verify actual read/write boundaries and inspect actual agent-visible payloads. Use only authorized local test environments.
+- Check that correct alternatives, units, formatting, null/unknown, and partial completion are handled as intended. Try malformed, adversarial, or incomplete outputs. For tool or state tasks, verify side effects and unintended mutations.
+- Distinguish model-caused failures (invalid calls, reasoning, refusal, budget exhaustion) from infrastructure failures (outage, broken fixture, missing image, incorrect tool transport) using controlled replays. Predefine how each contributes to scores, coverage, and retries. Do not silently drop failed tasks or treat all errors as model failures.
+- Validate comparability: matched task IDs/splits, frozen scoring, environment, interface, token/time/tool budgets, retry policy, model version, sampling settings. Document any differences and avoid attributing system differences to the model alone.
+
+## 3. Gate expensive evaluation
+
+Run the smallest decisive experiments first. In a new design, implement the grader tests and oracle before scaling the agent runs. In an audit, preserve original runs/configs, inspect and replay existing outputs first, and avoid changes or costly full runs without approval.
+
+Use this staged sequence as an adaptable recommendation (not an exact requirement of the paper):
+1. Score synthetic positive/negative fixtures. Test state reset and isolation, one call per tool, including image delivery to the model where relevant.
+2. Run an end-to-end smoke task plus a deliberately invalid task/response. Record reproducible commands and raw outputs.
+3. Pilot a stratified subset covering positives/negatives, hard/easy instances, edge cases, and required modalities/tools; compare oracle and trivial baselines. Inspect anomalous successes/failures.
+4. Fix confirmed issues minimally, add a regression that fails before and passes after, and repeat earlier gates. Freeze task, environment and grader versions before held-out/full execution.
+5. Quantify score sensitivity using the same saved outputs under old/new grading when possible; separate changes requiring fresh trajectories. Never present before/after scores on different tasks as a controlled comparison.
+
+Do not require arbitrary tool-call counts, hidden reasoning transcripts, or a preferred trajectory unless explicitly part of the capability. Test evidence access through observable behavior and controlled ablations instead. Do not add domain-specific hints solely to boost benchmark scores.
+
+## 4. Produce actionable results
+
+Deliver an evidence-led audit (or design spec plus test plan) using [references/protocol.md](references/protocol.md). For each important finding record the violated check, severity, exact evidence location, failure mode and direction of bias, minimal reproducer, proposed fix, and regression test. Label unknown checks as unverified, not passed. Report confirmed vs suspected vs not applicable separately. Do not average away serious leaks, broken graders or unsolvable tasks.
+
+State whether the evaluation is ready for a pilot, ready for a full run, or blocked; explain the decision and remaining evidence. Report uncertainty, sample counts and denominators, failure/coverage rates, task-level results, and suitable baselines. Do not fabricate test outcomes or claim an audit of data/code not inspected.
+
+## Source boundary
+
+The ABC checklist and three-part validity structure come from the cited paper and its official checklist PDF. The staged smoke gates, reporting schema, specific probes and domain examples are practical extensions for research workflows, not claims that the authors prescribed those exact procedures. The paper's benchmark sample and historical findings are not exhaustive or evidence about a current implementation.

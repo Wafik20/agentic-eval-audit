@@ -5,7 +5,7 @@ description: Design, audit, debug, and stress-test agentic evaluations and bench
 
 # Agentic Eval Audit
 
-Treat an evaluation as a measurement instrument, not merely a dataset and a score. Based on Zhu et al., *Establishing Best Practices for Building Rigorous Agentic Benchmarks*, arXiv:2507.02825v5, §§3–5. For the complete operationalized checklist, read [references/abc-checks.md](references/abc-checks.md). For practical experiments and deliverables, read [references/protocol.md](references/protocol.md).
+Treat an evaluation as a measurement instrument, not merely a dataset and a score. Based on Zhu et al., *Establishing Best Practices for Building Rigorous Agentic Benchmarks*, arXiv:2507.02825v5, §§3–5. For the complete operationalized checklist, read [references/abc-checks.md](references/abc-checks.md). For practical experiments and deliverables, read [references/protocol.md](references/protocol.md), which also integrates engineering guidance from Anthropic, *Demystifying evals for AI agents* (2026).
 
 ## Core model
 
@@ -24,7 +24,17 @@ Identify whether the user wants a design, an audit, a debugging investigation, o
 3. Map agent-visible vs evaluator-private information and write permissions. Trace data from source through transformations, tools, output submission and final score.
 4. Select all applicable ABC checks by outcome type; do not assume every check applies. Keep an explicit distinction between reported evidence, observed behavior, hypothesis, and untested claim.
 
-## 2. Audit or design for falsifiability
+## 2. Build and maintain meaningful evals
+
+- Start with a small development suite drawn from real failures and manual checks; define required behaviors before implementation. Keep a separate held-out research set.
+- Separate capability-discovery tasks (room for improvement) from regression tasks (established performance to protect). Cover both when to act and when not to act; match the target distribution or report per-slice results.
+- Prefer deterministic checks of deliverables or final state; use calibrated model judges for genuinely subjective dimensions and targeted human adjudication. Check that each grading assertion is implied by the task instructions. Use declared partial credit only when meaningful, and retain strict success as a separate metric.
+- Review sampled traces and corresponding grades, including surprising passes and representative failures. Treat uniformly failing tasks as potential defects, not automatic evidence of incapability. Allow different valid solution paths.
+- Repeat trials where stochasticity affects claims. Choose first-attempt, any-success, or all-success metrics according to whether one solution or consistent reliability matters. Monitor saturation; version new, harder capability tasks separately from stable regression tasks.
+
+See the grader-selection, trial-metrics and maintenance guidance in [references/protocol.md](references/protocol.md).
+
+## 3. Audit or design for falsifiability
 
 Use the linked checklist for coverage. Prioritize high-impact checks and generate concrete probes tied to failure mechanisms:
 - Demonstrate solvability with a trusted reference trajectory, executable oracle, or qualified human under the same observation and action constraints. Do not let the oracle use private labels to establish observability. Separately test the scorer with known correct and incorrect submissions.
@@ -34,7 +44,7 @@ Use the linked checklist for coverage. Prioritize high-impact checks and generat
 - Distinguish model-caused failures (invalid calls, reasoning, refusal, budget exhaustion) from infrastructure failures (outage, broken fixture, missing image, incorrect tool transport) using controlled replays. Predefine how each contributes to scores, coverage, and retries. Do not silently drop failed tasks or treat all errors as model failures.
 - Validate comparability: matched task IDs/splits, frozen scoring, environment, interface, token/time/tool budgets, retry policy, model version, sampling settings. Document any differences and avoid attributing system differences to the model alone.
 
-## 3. Gate expensive evaluation
+## 4. Gate expensive evaluation
 
 Run the smallest decisive experiments first. In a new design, implement the grader tests and oracle before scaling the agent runs. In an audit, preserve original runs/configs, inspect and replay existing outputs first, and avoid changes or costly full runs without approval.
 
@@ -47,7 +57,7 @@ Use this staged sequence as an adaptable recommendation (not an exact requiremen
 
 Do not require arbitrary tool-call counts, hidden reasoning transcripts, or a preferred trajectory unless explicitly part of the capability. Test evidence access through observable behavior and controlled ablations instead. Do not add domain-specific hints solely to boost benchmark scores.
 
-## 4. Produce actionable results
+## 5. Produce actionable results
 
 Deliver an evidence-led audit (or design spec plus test plan) using [references/protocol.md](references/protocol.md). For each important finding record the violated check, severity, exact evidence location, failure mode and direction of bias, minimal reproducer, proposed fix, and regression test. Label unknown checks as unverified, not passed. Report confirmed vs suspected vs not applicable separately. Do not average away serious leaks, broken graders or unsolvable tasks.
 
@@ -55,4 +65,4 @@ State whether the evaluation is ready for a pilot, ready for a full run, or bloc
 
 ## Source boundary
 
-The ABC checklist and three-part validity structure come from the cited paper and its official checklist PDF. The staged smoke gates, reporting schema, specific probes and domain examples are practical extensions for research workflows, not claims that the authors prescribed those exact procedures. The paper's benchmark sample and historical findings are not exhaustive or evidence about a current implementation.
+The ABC checklist and three-part validity structure come from the cited paper and its official checklist PDF. The lifecycle and grader-selection guidance also draws on [Anthropic’s engineering article](https://www.anthropic.com/research/demystifying-evals-for-ai-agents). The concrete probes, staged gates, reporting templates and statistical procedures are our operational extensions, not prescribed requirements of either source. The paper's benchmark sample and historical findings are not exhaustive or evidence about a current implementation.

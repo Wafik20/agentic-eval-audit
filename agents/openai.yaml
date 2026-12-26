@@ -1,0 +1,14 @@
+interface:
+  display_name: Agentic Eval Audit
+  short_description: Design and stress-test rigorous agentic benchmarks
+  default_prompt: Use $agentic-eval-audit to audit my evaluation and propose evidence-backed
+    validation tests.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

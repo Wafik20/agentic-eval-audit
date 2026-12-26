@@ -6,7 +6,7 @@ An installable agent skill for designing, auditing, and stress-testing agentic A
 
 A high benchmark score is meaningful only if the task measures the intended capability, the grader recognizes genuine success, and the reported result supports the scientific claim.
 
-This skill operationalizes the **Agentic Benchmark Checklist (ABC)** into three review dimensions:
+This skill operationalizes the **Agentic Benchmark Checklist (ABC)** and incorporates Anthropic's practical agent evaluation guidance, organized around three review dimensions:
 
 - **Task validity** — check solvability, shortcuts, tool reliability, isolation, and ground truth.
 - **Outcome validity** — challenge graders with valid alternatives, wrong answers, trivial baselines, and adversarial fixtures.
@@ -38,7 +38,7 @@ Other uses:
 - Compare models on matched tasks while controlling for agent scaffolds and tools.
 - Review a paper's claims against its experimental evidence.
 
-The skill distinguishes confirmed problems from hypotheses and unverified checks. It encourages regression tests and minimal experiments before expensive evaluation runs.
+The skill distinguishes confirmed problems from hypotheses and unverified checks. It encourages regression tests and minimal experiments before expensive evaluation runs. It also covers capability versus regression suites, end-state grading, trace review, repeated trials (pass@k and pass^k), and saturation.
 
 ## Structure
 
@@ -57,8 +57,10 @@ Based on Zhu et al., *Establishing Best Practices for Building Rigorous Agentic 
 - [Official ABC project](https://uiuc-kang-lab.github.io/agentic-benchmarks/)
 - [Official checklist](https://uiuc-kang-lab.github.io/agentic-benchmarks/assets/checklist.pdf)
 
-This is an independent adaptation, not an official implementation or endorsement by the paper's authors. The added validation protocols, negative controls, audit templates, and examples are practical extensions of the paper. The skill is a guide, not a certification of benchmark validity.
+The eval lifecycle guidance also draws on Mikaela Grace, Jeremy Hadfield, Rodrigo Olivares, and Jiri De Jonghe, [*Demystifying evals for AI agents*](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) (Anthropic, January 2026).
+
+This is an independent adaptation, not an official implementation or endorsement by either source's authors. The validation protocols, negative controls, audit templates, statistical estimators, and examples are practical extensions. The skill is a guide, not a certification of benchmark validity.
 
 ## License
 
-The original skill material in this repository is provided under the [MIT License](LICENSE). The cited paper and official checklist remain subject to their own licenses.
+The original skill material in this repository is provided under the [MIT License](LICENSE). The cited paper, official checklist, and article remain subject to their own licenses.
